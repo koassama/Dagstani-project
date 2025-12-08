@@ -28,11 +28,17 @@ router.get('/', async (req, res) => {
     if (category) filter.category = category;
     if (location) filter.location = location;
     if (status) filter.status = status;
-    if (q) filter.$or = [
-      { deviceName: new RegExp(q, 'i') },
-      { serialNumber: new RegExp(q, 'i') },
-      { notes: new RegExp(q, 'i') }
-    ];
+    if (q) {
+      const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+      const regex = new RegExp(escapeRegex(q), 'i');
+      filter.$or = [
+        { deviceName: regex },
+        { serialNumber: regex },
+        { category: regex },
+        { location: regex },
+        { notes: regex }
+      ];
+    }
     const devices = await Device.find(filter).sort({ createdAt: -1 });
     res.json(devices);
   } catch (err) {
